@@ -21,7 +21,20 @@ struct SettingDataA: View {
             }
 
             Section("表示") {
+                Button {
+                    clock.displayStyle = clock.displayStyle.next
+                } label: {
+                    HStack {
+                        Text("表示切り替え")
+                        Spacer()
+                        Text(clock.displayStyle.title)
+                            .foregroundStyle(.secondary)
+                        Image(systemName: "arrow.triangle.2.circlepath")
+                    }
+                }
+
                 Toggle("24時間表示", isOn: $clock.uses24HourFormat)
+                    .disabled(clock.displayStyle == .analog)
             }
         }
         .navigationTitle("時計の設定")

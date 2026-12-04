@@ -5,6 +5,7 @@ enum ClockDisplayStyle: Equatable {
     case analog
     case hexagonal
     case bouncing
+    case ball
 
     var title: String {
         switch self {
@@ -16,6 +17,8 @@ enum ClockDisplayStyle: Equatable {
             return "HexagonalClock"
         case .bouncing:
             return "Bouncing Clock"
+        case .ball:
+            return "BallClock"
         }
     }
 
@@ -28,6 +31,8 @@ enum ClockDisplayStyle: Equatable {
         case .hexagonal:
             return .bouncing
         case .bouncing:
+            return .ball
+        case .ball:
             return .digital
         }
     }

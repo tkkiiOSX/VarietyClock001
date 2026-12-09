@@ -1,5 +1,14 @@
 import SwiftUI
 
+private enum BallClockColors {
+    static let darkBlue = Color(red: 0.05, green: 0.20, blue: 0.55)
+    static let lightBlue = Color(red: 0.35, green: 0.70, blue: 1.0)
+    static let darkGreen = Color(red: 0.05, green: 0.40, blue: 0.18)
+    static let lightGreen = Color(red: 0.40, green: 0.90, blue: 0.50)
+    static let darkRed = Color(red: 0.55, green: 0.03, blue: 0.03)
+    static let lightRed = Color(red: 1.0, green: 0.45, blue: 0.45)
+}
+
 struct BallClockView: View {
     let date: Date
     let timeZone: TimeZone
@@ -27,7 +36,7 @@ struct BallClockView: View {
             ForEach((1...60).filter { $0 <= values.completedSecond }, id: \.self) { second in
                 BallOrbitBall(
                     text: "\(second)",
-                    color: .red,
+                    color: BallClockColors.darkRed,
                     progress: Double(second) / 60,
                     radius: 126,
                     center: center,
@@ -39,7 +48,7 @@ struct BallClockView: View {
             if values.activeSecond <= 60 {
                 BallOrbitBall(
                     text: "\(values.activeSecond)",
-                    color: .red,
+                    color: BallClockColors.lightRed,
                     progress: values.activeSecondProgress
                         * (1 - Double(values.activeSecond) / 60),
                     radius: 126,
@@ -49,10 +58,22 @@ struct BallClockView: View {
                 )
             }
 
+            if values.second > 0 {
+                BallOrbitBall(
+                    text: "\(values.second)",
+                    color: .red,
+                    progress: Double(values.second) / 60,
+                    radius: 126,
+                    center: center,
+                    size: 28,
+                    isCounterclockwise: false
+                )
+            }
+
             ForEach((1...60).filter { $0 <= values.completedMinute }, id: \.self) { minute in
                 BallOrbitBall(
                     text: "\(minute)",
-                    color: .green,
+                    color: BallClockColors.darkGreen,
                     progress: Double(minute) / 60,
                     radius: 90,
                     center: center,
@@ -64,7 +85,7 @@ struct BallClockView: View {
             if values.activeMinute <= 60 {
                 BallOrbitBall(
                     text: "\(values.activeMinute)",
-                    color: .green,
+                    color: BallClockColors.lightGreen,
                     progress: values.activeMinuteProgress
                         * (1 - Double(values.activeMinute) / 60),
                     radius: 90,
@@ -74,62 +95,55 @@ struct BallClockView: View {
                 )
             }
 
+            if values.minute > 0 {
+                BallOrbitBall(
+                    text: "\(values.minute)",
+                    color: .green,
+                    progress: Double(values.minute) / 60,
+                    radius: 90,
+                    center: center,
+                    size: 26,
+                    isCounterclockwise: false
+                )
+            }
+
             if uses24HourFormat {
-                Circle()
-                    .stroke(.blue.opacity(0.5), lineWidth: 2)
-                    .frame(width: 68, height: 68)
-
-                ForEach((0...11).filter {
-                    $0 > 0 && $0 <= values.completedHour
-                }, id: \.self) { hour in
-                    BallOrbitBall(
-                        text: "\(hour)",
-                        color: .blue,
-                        progress: Double(hour) / 12,
-                        radius: 54,
-                        center: center,
-                        size: 24,
-                        isCounterclockwise: false
-                    )
-                }
-
-                if values.activeHour > 0 && values.activeHour < 12 {
-                    BallOrbitBall(
-                        text: "\(values.activeHour)",
-                        color: .blue,
-                        progress: values.activeHourProgress
-                            * (1 - Double(values.activeHour) / 12),
-                        radius: 54,
-                        center: center,
-                        size: 24,
-                        isCounterclockwise: true
-                    )
-                }
-
-                ForEach((12...23).filter {
+                ForEach((1...24).filter {
                     $0 <= values.completedHour
                 }, id: \.self) { hour in
                     BallOrbitBall(
                         text: "\(hour)",
-                        color: .indigo,
-                        progress: Double(hour - 12) / 12,
-                        radius: 27,
+                        color: BallClockColors.darkBlue,
+                        progress: Double(hour % 24) / 24,
+                        radius: 54,
                         center: center,
                         size: 20,
                         isCounterclockwise: false
                     )
                 }
 
-                if values.activeHour >= 12 {
+                if values.activeHour <= 24 {
                     BallOrbitBall(
                         text: "\(values.activeHour)",
-                        color: .indigo,
+                        color: BallClockColors.lightBlue,
                         progress: values.activeHourProgress
-                            * (1 - Double(values.activeHour - 12) / 12),
-                        radius: 27,
+                            * (1 - Double(values.activeHour % 24) / 24),
+                        radius: 54,
                         center: center,
                         size: 20,
                         isCounterclockwise: true
+                    )
+                }
+
+                if values.completedHour > 0 {
+                    BallOrbitBall(
+                        text: "\(values.completedHour)",
+                        color: .blue,
+                        progress: Double(values.completedHour % 24) / 24,
+                        radius: 54,
+                        center: center,
+                        size: 20,
+                        isCounterclockwise: false
                     )
                 }
             } else {
@@ -138,7 +152,7 @@ struct BallClockView: View {
                 }, id: \.self) { hour in
                     BallOrbitBall(
                         text: "\(hour)",
-                        color: .blue,
+                        color: BallClockColors.darkBlue,
                         progress: Double(hour % 12) / 12,
                         radius: 54,
                         center: center,
@@ -150,13 +164,25 @@ struct BallClockView: View {
                 if values.activeHour <= 12 {
                     BallOrbitBall(
                         text: "\(values.activeHour)",
-                        color: .blue,
+                        color: BallClockColors.lightBlue,
                         progress: values.activeHourProgress
                             * (1 - Double(values.activeHour % 12) / 12),
                         radius: 54,
                         center: center,
                         size: 24,
                         isCounterclockwise: true
+                    )
+                }
+
+                if values.completedHour > 0 {
+                    BallOrbitBall(
+                        text: "\(values.completedHour)",
+                        color: .blue,
+                        progress: Double(values.completedHour % 12) / 12,
+                        radius: 54,
+                        center: center,
+                        size: 24,
+                        isCounterclockwise: false
                     )
                 }
             }
@@ -217,7 +243,7 @@ struct BallClockView: View {
             ? hour
             : ((hour - 1 + 12) % 12 + 1)
         let hourNumber = uses24HourFormat
-            ? hour
+            ? (hour == 0 ? 24 : hour)
             : ((hour - 1 + 12) % 12 + 1)
         let hourProgress = (
             Double(hour % 12)
@@ -241,7 +267,7 @@ struct BallClockView: View {
             activeHour: isHourReset
                 ? 1
                 : (hourNumber == (uses24HourFormat ? 23 : 12)
-                    ? (uses24HourFormat ? 0 : 1)
+                    ? (uses24HourFormat ? 24 : 1)
                     : hourNumber + 1),
             activeHourProgress: isHourReset ? 0 : hourProgress,
             hourCount: uses24HourFormat ? 24 : 12,

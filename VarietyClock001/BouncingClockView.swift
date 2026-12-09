@@ -26,21 +26,14 @@ struct BouncingClockView: View {
         let secondCycleProgress = Double(nanosecond) / 1_000_000_000
 
         ZStack {
-            Color(red: 0.45, green: 0.45, blue: 0.47)
-
             VStack(spacing: 0) {
-                Text("BOUNCING CLOCK")
-                    .font(.system(size: 13, weight: .semibold))
-                    .tracking(4)
-                    .foregroundStyle(.white.opacity(0.9))
-                    .padding(.top, 12)
-
+                
                 ZStack {
                     TwelveSidedClockShape()
                         .stroke(.orange, lineWidth: 2)
                         .frame(width: 230, height: 230)
 
-                    BouncingHourLabels(center: faceCenter, radius: 115)
+                    BouncingHourLabels(center: faceCenter, radius: 130)
 
                     BouncingBall(
                         value: String(format: "%02d", displayHour),
@@ -73,13 +66,6 @@ struct BouncingClockView: View {
                     )
                 }
                 .frame(width: 300, height: 285)
-
-                HStack(spacing: 18) {
-                    BouncingLegendItem(color: .blue, title: "HH")
-                    BouncingLegendItem(color: .green, title: "MM")
-                    BouncingLegendItem(color: .red, title: "SS")
-                }
-                .padding(.bottom, 10)
             }
         }
         .frame(width: 300, height: 370)
@@ -137,8 +123,8 @@ private struct BouncingHourLabels: View {
     var body: some View {
         ForEach(1...12, id: \.self) { hour in
             Text(String(hour))
-                .font(.system(size: 13, weight: .medium))
-                .foregroundStyle(.white.opacity(0.9))
+                .font(.system(size: 18, weight: .bold))
+                .foregroundStyle(.black)
                 .position(position(for: hour))
         }
         .frame(width: 300, height: 285)
@@ -231,4 +217,3 @@ private func polygonPath(in rect: CGRect, sides: Int) -> Path {
     path.closeSubpath()
     return path
 }
-

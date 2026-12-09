@@ -92,6 +92,12 @@ private struct ClockCard: View {
                         timeZone: clock.timeZone,
                         uses24HourFormat: clock.uses24HourFormat
                     )
+                case .balloon:
+                    BalloonClockView(
+                        date: context.date,
+                        timeZone: clock.timeZone,
+                        uses24HourFormat: clock.uses24HourFormat
+                    )
                 }
             }
 

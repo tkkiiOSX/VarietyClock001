@@ -68,7 +68,7 @@ struct BouncingClockView: View {
                 .frame(width: 300, height: 285)
             }
         }
-        .frame(width: 300, height: 370)
+        .frame(width: 300, height: 300)
         .clipShape(RoundedRectangle(cornerRadius: 12))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Bouncing Clock")

@@ -169,6 +169,7 @@ private struct BalloonColumn: View {
         let completedCount = max(0, completedBallCount)
         let activeCount = activeBallNumber == nil ? 0 : 1
         let totalBallCount = completedCount + activeCount
+        // gridSpacing is normally 2, but for packedCoordinates we override locally
         let gridSpacing: CGFloat = 2
         let rowHeight = ballSize + gridSpacing
         let maximumColumns = ballSize <= 18 ? 5 : 3
@@ -201,6 +202,9 @@ private struct BalloonColumn: View {
                         }
                         .frame(width: balloonWidth, height: balloonHeight)
 
+                    // completedCount==0 のとき必ず空配列（安全対策済み）
+                    // packedCoordinatesとpackedNumbersの要素数に依存したsafeなループ（安全対策済み）
+                    let packedNumbers = completedCount > 0 ? Array(1...completedCount) : []
                     let packedCoordinates = packedCoordinates(
                         count: totalBallCount,
                         balloonWidth: balloonWidth,
@@ -210,16 +214,15 @@ private struct BalloonColumn: View {
                         rowHeight: rowHeight,
                         gridSpacing: gridSpacing
                     )
-                    let packedNumbers = shuffledNumbers(
-                        count: completedCount,
-                        seed: layoutSeed + completedCount * 97
-                    )
+
                     let drawableCompletedCount = min(
                         completedCount,
                         packedCoordinates.count
                     )
+                    // safest loop count to avoid out-of-range
+                    let safeCount = min(packedNumbers.count, packedCoordinates.count, drawableCompletedCount)
 
-                    ForEach(0..<drawableCompletedCount, id: \.self) { index in
+                    ForEach(0..<safeCount, id: \.self) { index in
                         let coordinate = packedCoordinates[index]
 
                         Circle()
@@ -243,6 +246,7 @@ private struct BalloonColumn: View {
                             .position(x: coordinate.x, y: coordinate.y)
                     }
 
+                    // activeBallNumber描画も必ず配列範囲内で（安全対策済み）
                     if let activeBallNumber,
                        totalBallCount > completedCount,
                        packedCoordinates.indices.contains(completedCount) {
@@ -316,25 +320,7 @@ private struct BalloonColumn: View {
         }
     }
 
-    private func shuffledNumbers(count: Int, seed: Int) -> [Int] {
-        guard count > 0 else {
-            return []
-        }
-
-        var numbers = Array(1...count)
-        var state = UInt64(abs(seed) + 1)
-
-        if numbers.count > 1 {
-            for index in stride(from: numbers.count - 1, through: 1, by: -1) {
-                state = state &* 6_364_136_223_846_793_005
-                    &+ 1_442_695_040_888_963_407
-                let swapIndex = Int(state % UInt64(index + 1))
-                numbers.swapAt(index, swapIndex)
-            }
-        }
-
-        return numbers
-    }
+    // Removed the shuffledNumbers(count:seed:) function entirely as requested
 
     private func packedCoordinates(
         count: Int,
@@ -345,18 +331,25 @@ private struct BalloonColumn: View {
         rowHeight: CGFloat,
         gridSpacing: CGFloat
     ) -> [CGPoint] {
+        // Balls are positioned in a tight grid so their edges touch exactly.
         guard count > 0 else {
             return []
         }
 
         let maximumColumns = ballSize <= 18 ? 5 : 3
         let layoutPaddingRows = count >= 40 ? 6 : 4
+
+        let adjustedGridSpacing: CGFloat = 0 // spacing between centers horizontally and vertically equals ballSize
+
+        let adjustedRowHeight = ballSize + adjustedGridSpacing
+
         let rowCount = max(
             1,
             Int(ceil(Double(max(count, 1)) / Double(maximumColumns)))
                 + layoutPaddingRows
         )
-        let contentHeight = CGFloat(rowCount) * rowHeight
+
+        let contentHeight = CGFloat(rowCount) * adjustedRowHeight
         let topInset = max(2, (balloonHeight - contentHeight) / 2)
         let centerX = columnWidth / 2
         let centerY = balloonHeight * 0.52
@@ -365,7 +358,7 @@ private struct BalloonColumn: View {
         var coordinates: [CGPoint] = []
 
         for row in 0..<rowCount where coordinates.count < count {
-            let y = topInset + ballSize / 2 + CGFloat(row) * rowHeight
+            let y = topInset + ballSize / 2 + CGFloat(row) * adjustedRowHeight
             let normalizedY = (y - centerY) / verticalRadius
             let ellipseFactor = sqrt(max(0, 1 - normalizedY * normalizedY))
             let availableHalfWidth = horizontalRadius * ellipseFactor
@@ -382,8 +375,8 @@ private struct BalloonColumn: View {
                     1,
                     Int(
                         floor(
-                            (availableWidth + gridSpacing)
-                                / (ballSize + gridSpacing)
+                            (availableWidth)
+                                / ballSize
                         )
                     )
                 )
@@ -391,10 +384,11 @@ private struct BalloonColumn: View {
             let remaining = count - coordinates.count
             let numberOfBalls = min(capacity, remaining)
             let rowWidth = CGFloat(numberOfBalls) * ballSize
-                + CGFloat(numberOfBalls - 1) * gridSpacing
+
             let stagger = row.isMultiple(of: 2)
                 ? 0
-                : (ballSize + gridSpacing) * 0.25
+                : ballSize * 0.25
+
             let startX = centerX - rowWidth / 2 + stagger
             let minX = centerX - availableHalfWidth + ballSize / 2
             let maxX = centerX + availableHalfWidth - ballSize / 2
@@ -406,8 +400,7 @@ private struct BalloonColumn: View {
             for column in 0..<numberOfBalls {
                 coordinates.append(
                     CGPoint(
-                        x: adjustedStartX
-                            + CGFloat(column) * (ballSize + gridSpacing),
+                        x: adjustedStartX + CGFloat(column) * ballSize,
                         y: y
                     )
                 )
